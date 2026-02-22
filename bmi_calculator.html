@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BMI Calculator & Indian Diet Plan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #e8f5e9 100%);
+      min-height: 100vh;
+      padding: 30px 16px;
+      color: #2d3748;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      color: #276749;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 28px 32px;
+      max-width: 560px;
+      margin: 0 auto 28px auto;
+    }
+    .card h2 {
+      font-size: 1.2rem;
+      color: #276749;
+      margin-bottom: 20px;
+      border-left: 4px solid #48bb78;
+      padding-left: 10px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #4a5568;
+      font-size: 0.92rem;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border 0.2s;
+      background: #f7fafc;
+      color: #2d3748;
+    }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: #48bb78;
+      background: #fff;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(90deg, #276749, #48bb78);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .btn:hover { opacity: 0.92; }
+    #result-section { display: none; max-width: 560px; margin: 0 auto; }
+    .bmi-result-box {
+      background: linear-gradient(135deg, #276749, #38a169);
+      color: #fff;
+      border-radius: 14px;
+      padding: 26px 28px;
+      text-align: center;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 18px rgba(39,103,73,0.18);
+    }
+    .bmi-number { font-size: 3rem; font-weight: 800; letter-spacing: -1px; }
+    .bmi-category { font-size: 1.25rem; font-weight: 600; margin-top: 4px; opacity: 0.93; }
+    .bmi-note { font-size: 0.88rem; opacity: 0.80; margin-top: 8px; }
+    .meter-bar {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 12px;
+      margin: 18px 0 6px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.7s ease;
+    }
+    .meter-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: #a0aec0; }
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .scale-item {
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+    }
+    .scale-item.active { border-color: #276749; transform: scale(1.04); box-shadow: 0 2px 8px rgba(39,103,73,0.18); }
+    .underweight { background: #bee3f8; color: #2b6cb0; }
+    .normal { background: #c6f6d5; color: #276749; }
+    .overweight { background: #fefcbf; color: #975a16; }
+    .obese { background: #fed7d7; color: #c53030; }
+    .diet-section .card h2 { color: #276749; }
+    .meal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 480px) { .meal-grid { grid-template-columns: 1fr; } .scale-row { grid-template-columns: repeat(2,1fr); } }
+    .meal-card {
+      background: #f0fff4;
+      border-radius: 10px;
+      padding: 13px 14px;
+      border-left: 4px solid #48bb78;
+    }
+    .meal-card h4 { font-size: 0.88rem; color: #276749; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .meal-card ul { padding-left: 16px; }
+    .meal-card ul li { font-size: 0.82rem; color: #4a5568; margin-bottom: 3px; }
+    .tips-list { list-style: none; padding: 0; margin-top: 10px; }
+    .tips-list li {
+      padding: 9px 12px;
+      background: #f7fafc;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.87rem;
+      color: #4a5568;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .tips-list li::before { content: "✅"; flex-shrink: 0; }
+    .avoid-list { list-style: none; padding: 0; margin-top: 10px; }
+    .avoid-list li {
+      padding: 9px 12px;
+      background: #fff5f5;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.87rem;
+      color: #c53030;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .avoid-list li::before { content: "❌"; flex-shrink: 0; }
+    .error-msg {
+      background: #fff5f5;
+      border: 1.5px solid #fc8181;
+      color: #c53030;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      display: none;
+    }
+    .indian-note {
+      background: #fffaf0;
+      border: 1.5px solid #f6ad55;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      color: #744210;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🥗 BMI Calculator</h1>
+<p class="subtitle">Calculate your Body Mass Index & get a personalized Indian diet plan</p>
+
+<div class="card">
+  <h2>📋 Enter Your Details</h2>
+  <div class="form-group">
+    <label for="age">Age (years)</label>
+    <input type="number" id="age" placeholder="e.g., 30" min="10" max="100"/>
+  </div>
+  <div class="form-group">
+    <label for="gender">Gender</label>
+    <select id="gender">
+      <option value="">-- Select Gender --</option>
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="height">Height (cm)</label>
+    <input type="number" id="height" placeholder="e.g., 170" min="100" max="250"/>
+  </div>
+  <div class="form-group">
+    <label for="weight">Weight (kg)</label>
+    <input type="number" id="weight" placeholder="e.g., 70" min="20" max="300"/>
+  </div>
+  <div class="form-group">
+    <label for="activity">Activity Level</label>
+    <select id="activity">
+      <option value="sedentary">Sedentary (office job, little exercise)</option>
+      <option value="light">Lightly Active (light exercise 1-3 days/week)</option>
+      <option value="moderate">Moderately Active (moderate exercise 3-5 days)</option>
+      <option value="active">Very Active (hard exercise 6-7 days)</option>
+    </select>
+  </div>
+  <button class="btn" onclick="calculateBMI()">Calculate BMI & Get Diet Plan</button>
+  <div class="error-msg" id="error-msg"></div>
+</div>
+
+<div id="result-section">
+
+  <div class="bmi-result-box" id="bmi-result-box">
+    <div>Your BMI</div>
+    <div class="bmi-number" id="bmi-number">--</div>
+    <div class="bmi-category" id="bmi-category">--</div>
+    <div class="meter-bar">
+      <div class="meter-fill" id="meter-fill" style="width:0%"></div>
+    </div>
+    <div class="meter-labels"><span>10</span><span>18.5</span><span>25</span><span>30</span><span>40+</span></div>
+    <div class="bmi-note" id="bmi-note"></div>
+  </div>
+
+  <div class="scale-row">
+    <div class="scale-item underweight" id="s-underweight">Underweight<br/>&lt; 18.5</div>
+    <div class="scale-item normal" id="s-normal">Normal<br/>18.5–22.9</div>
+    <div class="scale-item overweight" id="s-overweight">Overweight<br/>23–27.4</div>
+    <div class="scale-item obese" id="s-obese">Obese<br/>≥ 27.5</div>
+  </div>
+
+  <div class="diet-section">
+    <div class="card">
+      <div class="indian-note">🇮🇳 Diet plan tailored for Indian cuisine and Hyderabad-based lifestyle. BMI thresholds follow Indian health guidelines (overweight ≥23, obese ≥27.5).</div>
+      <h2 id="diet-heading">🍽️ Your Personalized Diet Plan</h2>
+      <div class="meal-grid" id="meal-grid"></div>
+    </div>
+    <div class="card">
+      <h2>✅ Healthy Tips for You</h2>
+      <ul class="tips-list" id="tips-list"></ul>
+    </div>
+    <div class="card">
+      <h2>❌ Foods to Avoid</h2>
+      <ul class="avoid-list" id="avoid-list"></ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const dietData = {
+    underweight: {
+      heading: "🍽️ Diet Plan — Gain Healthy Weight",
+      meals: [
+        { icon: "🌅", title: "Early Morning", items: ["1 glass warm milk with turmeric + 2 soaked almonds & walnuts", "1 banana or dates (2-3)"] },
+        { icon: "🍳", title: "Breakfast", items: ["Moong dal cheela (3) with paneer stuffing", "OR Besan pudla + curd", "1 glass full-fat lassi"] },
+        { icon: "🥗", title: "Mid-Morning", items: ["Handful of mixed nuts & dry fruits", "1 glass sugarcane or fruit juice"] },
+        { icon: "🍛", title: "Lunch", items: ["2–3 whole wheat rotis + ghee", "1 bowl dal tadka", "Paneer/chicken subzi", "1 bowl rice + raita"] },
+        { icon: "☕", title: "Evening Snack", items: ["Peanut butter toast / banana milkshake", "OR Sprouts chaat with sev"] },
+        { icon: "🌙", title: "Dinner", items: ["2 multigrain rotis + ghee", "Egg bhurji / soya chunks curry", "Mixed veg sabzi + 1 cup milk at bedtime"] }
+      ],
+      tips: ["Eat every 2–3 hours to increase calorie intake", "Include calorie-dense foods: nuts, ghee, paneer, avocado", "Do strength training to build muscle mass", "Eat rice with dal and ghee — classic Indian weight-gainer combo", "Drink full-fat milk and curd daily", "Add jaggery (gur) instead of sugar for natural calories"],
+      avoid: ["Skipping meals", "Excess tea/coffee which kills appetite", "Processed junk food with empty calories", "Excessive cardio without strength training"]
+    },
+    normal: {
+      heading: "🍽️ Diet Plan — Maintain Healthy Weight",
+      meals: [
+        { icon: "🌅", title: "Early Morning", items: ["1 glass warm lemon water or jeera water", "4 soaked almonds + 2 walnuts"] },
+        { icon: "🍳", title: "Breakfast", items: ["Idli-sambar (3 idlis) OR Poha/Upma", "OR Oats with fruits and nuts", "1 cup green tea or low-fat milk"] },
+        { icon: "🥗", title: "Mid-Morning", items: ["1 seasonal fruit (apple/guava/papaya)", "OR handful of roasted chana"] },
+        { icon: "🍛", title: "Lunch", items: ["2 whole wheat rotis", "1 bowl dal/rajma/chana", "Sabzi (seasonal veg)", "1 small bowl curd/raita", "Small portion brown rice (optional)"] },
+        { icon: "☕", title: "Evening Snack", items: ["Sprouts or moong chaat", "OR makhana (foxnuts) with tea", "1 cup buttermilk (chaas)"] },
+        { icon: "🌙", title: "Dinner", items: ["2 rotis or khichdi (light)", "Dal + sabzi", "Salad with cucumber, tomato, onion", "Finish by 8 PM"] }
+      ],
+      tips: ["Eat rainbow — include colourful vegetables daily", "Stay hydrated: 8–10 glasses of water daily", "Follow 80/20 rule — eat healthy 80% of the time", "Include seasonal Indian fruits (mango, guava, papaya)", "Practice portion control — use smaller plates", "30 min daily walk or yoga to maintain weight"],
+      avoid: ["Maida-based foods (white bread, naan, biscuits)", "Packaged and processed snacks", "Sugary beverages — colas, juices with sugar", "Deep-fried foods daily (samosa, pakoda)", "Late-night heavy meals"]
+    },
+    overweight: {
+      heading: "🍽️ Diet Plan — Healthy Weight Loss",
+      meals: [
+        { icon: "🌅", title: "Early Morning", items: ["1 glass warm lemon + honey water OR methi water", "Soaked chia seeds (1 tsp) with water"] },
+        { icon: "🍳", title: "Breakfast", items: ["Oats upma OR moong dal cheela (2)", "OR Vegetable dalia porridge", "1 boiled egg (optional)", "1 cup green tea (no sugar)"] },
+        { icon: "🥗", title: "Mid-Morning", items: ["1 cup buttermilk (no sugar)", "OR 1 cucumber + carrot sticks with hummus"] },
+        { icon: "🍛", title: "Lunch (largest meal)", items: ["2 jowar/bajra rotis (avoid maida)", "1 bowl dal (moong/masoor)", "2 servings of vegetables", "1 small bowl curd (low fat)", "Salad before meal to fill up"] },
+        { icon: "☕", title: "Evening Snack", items: ["Roasted makhana / chana / peanuts (small portion)", "1 glass coconut water or green tea"] },
+        { icon: "🌙", title: "Dinner (light)", items: ["1–2 rotis + veg sabzi (steamed/stir-fried)", "OR Khichdi (dal + rice, simple)", "Soup (tomato/vegetable, no cream)", "Finish by 7:30 PM"] }
+      ],
+      tips: ["Replace white rice with millets (foxtail, bajra, ragi)", "Eat protein at every meal to stay full longer", "Walk 45 min daily — excellent for Hyderabad's IT lifestyle", "Drink water 30 min before meals to reduce appetite", "Use coconut oil or ghee in small amounts instead of refined oil", "Track calories using apps like HealthifyMe"],
+      avoid: ["Biryani and heavy curries daily (occasional is fine)", "Cold drinks, packaged juices, energy drinks", "White bread, maida rotis, pastries", "Full-fat paneer in large portions daily", "Alcohol", "Eating while watching TV or phone (mindless eating)"]
+    },
+    obese: {
+      heading: "🍽️ Diet Plan — Medically Guided Weight Loss",
+      meals: [
+        { icon: "🌅", title: "Early Morning", items: ["1 glass warm water + 1 tsp apple cider vinegar", "OR Jeera (cumin) boiled water", "5 soaked almonds (skin peeled)"] },
+        { icon: "🍳", title: "Breakfast", items: ["Moong dal chilla (2) without oil", "OR Oats porridge with seeds", "1 boiled egg / low-fat paneer 50g", "Avoid sugar entirely — use stevia if needed"] },
+        { icon: "🥗", title: "Mid-Morning", items: ["1 small fruit (guava, apple — low GI)", "OR vegetable juice (lauki/karela — bitter gourd)"] },
+        { icon: "🍛", title: "Lunch", items: ["1–2 bajra/jowar rotis (no ghee)", "Lots of vegetables (half the plate)", "Dal/lentil soup (protein source)", "Small bowl curd (low fat)", "No rice today — opt for millets"] },
+        { icon: "☕", title: "Evening Snack", items: ["Roasted chana (30g) or cucumber slices", "Herbal tea (tulsi/ginger/cinnamon)"] },
+        { icon: "🌙", title: "Dinner (very light)", items: ["1 roti + clear vegetable soup", "OR Khichdi (small portion)", "Large mixed salad", "Finish by 7 PM — intermittent fasting 12-14 hrs helps"] }
+      ],
+      tips: ["Consult a doctor or dietitian before starting any weight loss plan", "Aim for 0.5–1 kg loss per week — slow and steady", "Intermittent fasting (16:8) can be very effective", "Replace rice with cauliflower rice or millets", "Include high-fiber foods: isabgol, flaxseeds, lauki", "Strength training 3x/week burns more fat than cardio alone", "Monitor blood sugar and BP regularly"],
+      avoid: ["Biryani, heavy gravies, fried food entirely", "Sugar, jaggery, honey in excess", "Packaged namkeen, chips, biscuits", "Full cream dairy products", "Alcohol — very high in empty calories", "Fruit juices (eat whole fruit instead)", "Skipping meals — leads to overeating later"]
+    }
+  };
+
+  function calculateBMI() {
+    const age = parseFloat(document.getElementById('age').value);
+    const gender = document.getElementById('gender').value;
+    const height = parseFloat(document.getElementById('height').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+    const activity = document.getElementById('activity').value;
+    const errorMsg = document.getElementById('error-msg');
+
+    errorMsg.style.display = 'none';
+
+    if (!age || !gender || !height || !weight) {
+      errorMsg.textContent = '⚠️ Please fill in all fields before calculating.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+    if (age < 10 || age > 100) { errorMsg.textContent = '⚠️ Please enter a valid age (10–100).'; errorMsg.style.display = 'block'; return; }
+    if (height < 100 || height > 250) { errorMsg.textContent = '⚠️ Please enter a valid height (100–250 cm).'; errorMsg.style.display = 'block'; return; }
+    if (weight < 20 || weight > 300) { errorMsg.textContent = '⚠️ Please enter a valid weight (20–300 kg).'; errorMsg.style.display = 'block'; return; }
+
+    const heightM = height / 100;
+    const bmi = weight / (heightM * heightM);
+    const bmiRounded = bmi.toFixed(1);
+
+    // Indian BMI thresholds
+    let category, categoryKey, color, meterColor, noteText;
+    if (bmi < 18.5) {
+      category = "Underweight"; categoryKey = "underweight";
+      color = "#2b6cb0"; meterColor = "#63b3ed";
+      noteText = "You are below the healthy weight range. Focus on nutritious calorie-dense foods.";
+    } else if (bmi < 23) {
+      category = "Normal Weight"; categoryKey = "normal";
+      color = "#276749"; meterColor = "#48bb78";
+      noteText = "Great! You are in the healthy weight range. Maintain it with balanced nutrition.";
+    } else if (bmi < 27.5) {
+      category = "Overweight"; categoryKey = "overweight";
+      color = "#975a16"; meterColor = "#f6ad55";
+      noteText = "You are slightly above the healthy range. A small lifestyle change goes a long way.";
+    } else {
+      category = "Obese"; categoryKey = "obese";
+      color = "#c53030"; meterColor = "#fc8181";
+      noteText = "Please consult a doctor. Sustainable lifestyle changes can significantly improve health.";
+    }
+
+    // Meter fill: map bmi 10-40 to 0-100%
+    const pct = Math.min(Math.max(((bmi - 10) / 30) * 100, 2), 98);
+
+    document.getElementById('bmi-number').textContent = bmiRounded;
+    document.getElementById('bmi-category').textContent = category;
+    document.getElementById('bmi-note').textContent = noteText;
+    document.getElementById('meter-fill').style.width = pct + '%';
+    document.getElementById('meter-fill').style.background = meterColor;
+
+    // Scale highlight
+    ['underweight','normal','overweight','obese'].forEach(k => {
+      document.getElementById('s-' + k).classList.remove('active');
+    });
+    document.getElementById('s-' + categoryKey).classList.add('active');
+
+    // Fill diet plan
+    const diet = dietData[categoryKey];
+    document.getElementById('diet-heading').textContent = diet.heading;
+    const mealGrid = document.getElementById('meal-grid');
+    mealGrid.innerHTML = '';
+    diet.meals.forEach(meal => {
+      const div = document.createElement('div');
+      div.className = 'meal-card';
+      div.innerHTML = `<h4>${meal.icon} ${meal.title}</h4><ul>${meal.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+      mealGrid.appendChild(div);
+    });
+
+    const tipsList = document.getElementById('tips-list');
+    tipsList.innerHTML = diet.tips.map(t => `<li>${t}</li>`).join('');
+
+    const avoidList = document.getElementById('avoid-list');
+    avoidList.innerHTML = diet.avoid.map(a => `<li>${a}</li>`).join('');
+
+    document.getElementById('result-section').style.display = 'block';
+    document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
